@@ -49,7 +49,7 @@ function TerminalHint({ installed }: { installed: boolean }) {
           setFailed(!opened)
         }}
       >
-        Terminal
+        {window.chop.windows ? "PowerShell" : "Terminal"}
         <Icon icon={ArrowUpRight01Icon} size={13} />
       </button>
       .{failed && <span role="alert"> Open a terminal manually.</span>}
@@ -123,7 +123,9 @@ function ToolSetup({
     let cancelled = false
     void window.chop
       .authStatus(agent)
-      .catch(() => "Check in Terminal")
+      .catch(() =>
+        window.chop.windows ? "Check in PowerShell" : "Check in Terminal",
+      )
       .then((status) => {
         if (!cancelled) setAuth({ agent, tools, status })
       })
