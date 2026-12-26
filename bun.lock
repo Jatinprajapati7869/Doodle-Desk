@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "chop",
+      "name": "doodle-desk",
       "devDependencies": {
         "prettier": "^3.10.3",
         "prettier-plugin-tailwindcss": "^0.8.1",
