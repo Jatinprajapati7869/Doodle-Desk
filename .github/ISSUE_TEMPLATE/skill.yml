@@ -1,0 +1,46 @@
+name: Skill
+description: Improve or add one of the 50 video editing skills
+labels: [skill, help wanted]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Skills live in `apps/desktop/skills/` (catalog in `registry.cjs`). Current behavior and limits are listed in [docs/Doodle-Desk-verification.md](https://github.com/Jatinprajapati7869/Doodle-Desk/blob/main/docs/Doodle-Desk-verification.md).
+
+        Improving an existing skill is preferred over adding a 51st. Open this issue before a large PR.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - Improve an existing skill
+        - Fix a skill bug
+        - Propose a new skill (needs a maintainer yes first)
+        - Tests or docs only
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Skill name or id
+      description: For example `3 Filler removal` or `47 Subtitle translation`. Skip if this is a new skill.
+      placeholder: 3 Filler removal
+  - type: textarea
+    id: today
+    attributes:
+      label: What it does today
+      description: Quote or paraphrase the verification doc if that is still accurate.
+    validations:
+      required: true
+  - type: textarea
+    id: want
+    attributes:
+      label: What should change
+    validations:
+      required: true
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I’d like to build this. I’ll wait for a yes before starting.

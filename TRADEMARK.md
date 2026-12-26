@@ -7,3 +7,5 @@ The [license](LICENSE) covers Chop’s code. It gives no rights to the Chop name
 **Please don’t** ship a modified version called Chop, use the logo or icon as your own, or suggest that your project is official or endorsed.
 
 If you share a modified build, give it its own name, icon and bundle ID, and point its updates and online services at your own. Unmodified copies of official builds can keep the name.
+
+Doodle Desk follows that: its own name, [icon](apps/desktop/art/doodle-desk.svg), and this repository. It is not affiliated with or endorsed by Chop or Reed Grenager.

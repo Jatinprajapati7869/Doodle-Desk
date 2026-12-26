@@ -27,6 +27,10 @@ export type Result = {
   height?: number
   mapping?: { from: number; len: number; rate?: number; media: string }[]
 }
+// Stamp imported videos from the file picker, not during render.
+function createdAt() {
+  return Date.now()
+}
 const pairs = [4, 7, 9, 17, 33, 38, 39, 40]
 const speech = [3, 8, 22, 47]
 const examples: Record<number, string> = {
@@ -241,7 +245,7 @@ export function Skills({
           id: crypto.randomUUID(),
           title: files[0].name.replace(/\.[^.]+$/, ""),
           project: video?.project || "",
-          time: Date.now(),
+          time: createdAt(),
           messages: [{ role: "user", text: "Source footage", assets }],
         },
         Object.fromEntries(assets.map((a, i) => [a.id, files[i]])),

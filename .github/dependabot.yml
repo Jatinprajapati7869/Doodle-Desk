@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Root workspace (package.json + bun.lock). Dependabot speaks npm; Bun still
+  # installs from the same manifests.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 8
+    groups:
+      eslint:
+        patterns:
+          - "eslint*"
+          - "typescript-eslint"
+          - "@eslint/*"
+      hyperframes:
+        patterns:
+          - "@hyperframes/*"
+          - "hyperframes"

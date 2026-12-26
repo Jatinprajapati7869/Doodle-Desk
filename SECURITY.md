@@ -4,7 +4,7 @@ Please report security problems privately. Use [Report a vulnerability](https://
 
 Include the Doodle Desk version, steps to reproduce, and potential impact.
 
-If the vulnerability also affects upstream Chop, please report it to [ReedG20/chop](https://github.com/ReedG20/chop/security/advisories/new) as well.
+If the vulnerability also affects upstream Chop, please report it to [ReedG20/chop](https://github.com/ReedG20/chop/security/advisories/new) as well. That tracker is for Chop. Use this repo's advisory form for Doodle Desk.
 
 ## Agent permissions
 

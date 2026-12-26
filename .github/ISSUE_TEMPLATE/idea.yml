@@ -1,12 +1,16 @@
 name: Idea
-description: Suggest a feature or a new platform
+description: Suggest a feature, skill, or platform improvement
 labels: [idea]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution. For a change to one of the 50 skills, the [Skill](https://github.com/Jatinprajapati7869/Doodle-Desk/issues/new?template=skill.yml) template is a better fit.
   - type: textarea
     id: problem
     attributes:
       label: What are you trying to do?
-      description: Describe the problem before the solution.
+      description: What is awkward or missing today?
     validations:
       required: true
   - type: textarea

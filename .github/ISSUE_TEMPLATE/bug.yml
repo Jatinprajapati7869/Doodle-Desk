@@ -1,12 +1,18 @@
 name: Bug
-description: Something in Chop is broken
+description: Something in Doodle Desk is broken
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. If this is a security problem, report it [privately](https://github.com/Jatinprajapati7869/Doodle-Desk/security/advisories/new) instead.
+
+        macOS Chop bugs that also happen in [ReedG20/chop](https://github.com/ReedG20/chop) are often better filed there.
   - type: textarea
     id: what
     attributes:
       label: What happened?
-      description: Include what you expected. Screenshots and recordings help. Remove anything private first.
+      description: Include what you expected. Screenshots and recordings help. Strip anything private first.
     validations:
       required: true
   - type: textarea
@@ -18,12 +24,23 @@ body:
         2. Click…
     validations:
       required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Windows 10/11 x64
+        - macOS (from source)
+        - Linux (from source)
+        - Not sure
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
-      label: Chop and macOS versions
-      description: Choose Chop → About Chop for the version.
-      placeholder: Chop 0.1.2, macOS 26.2
+      label: Doodle Desk version
+      description: Settings, the window title, or the folder name of a portable build. `dev` is fine if you ran from source.
+      placeholder: 0.1.0 portable, or git SHA
     validations:
       required: true
   - type: dropdown

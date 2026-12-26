@@ -4,8 +4,18 @@
 
 ## How you tested it
 
-<!-- Add a screenshot or recording, in light and dark, for anything visible. -->
+<!--
+  bun run lint
+  bun run typecheck
+  bun run test:unit
+  Screenshot or recording, light and dark, for anything visible.
+-->
 
-## Agreement
+- [ ] `bun run lint`
+- [ ] `bun run typecheck`
+- [ ] `bun run test:unit` (needs `ffmpeg` / `ffprobe`)
+- [ ] Desktop or packaged app check, if this touches the UI or Windows packaging
 
-- [ ] I have read and agree to the [contributor license agreement](https://github.com/ReedG20/chop/blob/main/CLA.md)
+## Notes
+
+<!-- Windows-only? Skill id? Anything a reviewer should not miss? -->

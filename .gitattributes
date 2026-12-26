@@ -1,0 +1,22 @@
+# Default to LF so Windows, macOS, and Linux checkouts match CI.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+bun.lock linguist-generated=true
+apps/desktop/convex/_generated/** linguist-generated=true
