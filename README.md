@@ -1,6 +1,6 @@
 # Doodle Desk
 
-Doodle Desk is a free, open-source AI video editor for Windows, and it also runs from source on macOS. Drop in your footage, then pick one of 50 editing skills or describe the cut you want. You can preview the change without touching the original, then finish it on the timeline.
+Doodle Desk is a free, open-source AI video editor and desktop app for Windows, and it also runs from source on macOS. Drop in your footage, then pick one of 50 editing skills or describe the cut you want. You can preview the change without touching the original, then finish it on the timeline.
 
 It runs the Claude Code or Codex CLI you already have, locally, on your own plan.
 
@@ -9,10 +9,10 @@ It runs the Claude Code or Codex CLI you already have, locally, on your own plan
 ## What you get
 
 - Windows x64 build with native window chrome, Windows Settings, and Ctrl shortcuts. The portable build is unsigned and bundles FFmpeg, FFprobe, and an MP4 renderer.
-- 50 skills for editing, storytelling, motion graphics, color and audio, and delivery and QC. The [skill notes](docs/Doodle-Desk-verification.md) describe what each tool does and list its current limits.
+- 50 skills for editing, storytelling, motion graphics, color and audio, and delivery and QC. That includes dynamic captions, filler-word removal, and subtitle translation. The [skill notes](docs/Doodle-Desk-verification.md) describe what each tool does and list its current limits.
 - Director, which turns a brief into a multi-skill plan. It saves plans per project and keeps protected ranges.
 - Non-destructive previews. You can preview a skill, then save it as a separate library cut. Originals stay put.
-- Timeline keyframes and GPU encoding. You can set, remove, and undo motion keyframes in the timeline. Export can use hardware encoding with h264_nvenc and falls back to the CPU. Doodle Desk checks the MP4 after export.
+- Timeline keyframes and GPU encoding. You can set, remove, and undo motion keyframes in the timeline editor. Export can use hardware encoding with h264_nvenc and falls back to the CPU. Doodle Desk checks the MP4 after export.
 - Editing by asking or by hand. Describe a change, comment on a frame or a range, or trim, split, and restyle the same cut yourself.
 - Local files. Projects, footage, and drafts live in folders on your machine.
 
