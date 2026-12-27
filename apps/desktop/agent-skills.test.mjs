@@ -89,6 +89,23 @@ test("built-in agent skills, presets, runtimes, and custom SKILL.md import", asy
   }
 })
 
+test("creative-tools explains invalid commands before reading a plan", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "desk-creative-usage-"))
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 4 }))
+  const folder = ".chop-analysis-abc123"
+  const scratch = join(dir, folder)
+  await mkdir(scratch)
+  await writeFile(join(scratch, "inputs.json"), JSON.stringify({ assets: [] }))
+
+  const usage = /^Use .*templates, template, .*skill or validate\.$/
+  await assert.rejects(execute(dir, folder, "bogus"), { message: usage })
+  await assert.rejects(execute(dir, folder), { message: usage })
+  await assert.rejects(execute(dir, folder, "template"), /template slug/i)
+
+  await writeFile(join(scratch, "plan.json"), "{}")
+  await assert.rejects(execute(dir, folder, "bogus"), { message: usage })
+})
+
 test("creative-tools exposes skills, presets, runtimes, voiceover, and cutout storyboard", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "desk-creative-native-"))
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 4 }))

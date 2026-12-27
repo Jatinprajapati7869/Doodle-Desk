@@ -83,7 +83,16 @@ Editing recipes: open with the strongest product silhouette, alternate gentle pu
 After edits run validate. For a visual check use node "${hf}" snapshot . --frames 4 --output "${folder}/frames" --json and view the PNGs. Check framing, clipping, blank frames and CTA. Repair issues and recheck. Report which checks ran and anything unresolved. Do not claim an edit if the cut is unchanged.\n`
 }
 
+const commands = [
+  "inspect", "skills", "read-skill", "runtime", "templates", "template",
+  "presets", "voiceover", "reference", "skill", "validate",
+]
+
 async function execute(dir, folder, command, arg1, arg2) {
+  if (!commands.includes(command))
+    throw Error(`Use ${commands.slice(0, -1).join(", ")} or ${commands.at(-1)}.`)
+  if (command === "template" && !arg1)
+    throw Error("Provide a template slug. Use templates to list available starters.")
   if (!/^\.chop-analysis-[a-z0-9]{6}$/i.test(folder))
     throw Error("Use this turn's analysis folder.")
   const scratch = join(dir, folder)
@@ -140,10 +149,6 @@ async function execute(dir, folder, command, arg1, arg2) {
     command === "reference"
       ? { id: 46, media: arg1 }
       : JSON.parse(await fs.readFile(join(scratch, "plan.json"), "utf8"))
-  if (!["reference", "skill"].includes(command))
-    throw Error(
-      "Use inspect, skills, read-skill, runtime, presets, voiceover, reference, skill or validate."
-    )
   const lib = {
     records: new Map([["home", record]]),
     ensureProject: async () => scratch,
