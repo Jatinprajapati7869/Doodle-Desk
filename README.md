@@ -41,6 +41,16 @@ bun run package:win
 Keep the whole `Doodle Desk-win32-x64` folder together. The build is unsigned and bundles FFmpeg and FFprobe. HyperFrames downloads its headless browser on first export unless you set `CHOP_HEADLESS_DIR` to an unpacked Windows Chrome Headless Shell folder before packaging.
 
 - Transcription and URL downloads need `whisper-cli.exe` and `yt-dlp.exe` on PATH.
+- Automatic subtitle translation (skill 47) needs Python on PATH with Argos Translate and a language pack for your pair. In PowerShell:
+
+  ```powershell
+  python --version
+  python -m pip install argostranslate
+  argospm update
+  argospm install translate-en_es
+  ```
+
+  Replace `en_es` with your source and target codes (for example `en_fr`). If `python` is not recognized, install Python from python.org and tick "Add python.exe to PATH", then reopen PowerShell. Without Argos or the pack, the skill still lets you enter translated lines manually.
 - AI agents need a separate sign-in to Codex or Claude Code. The sample project and local skills work without either agent.
 - Shortcuts are Ctrl+K for commands, Ctrl+, for Settings, and Alt for the menu bar.
 

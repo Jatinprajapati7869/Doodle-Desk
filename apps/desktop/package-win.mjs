@@ -45,7 +45,7 @@ try {
     join(dir, "package.json"),
     JSON.stringify({
       name: "doodle-desk",
-      author: "Chop contributors",
+      author: "Doodle Desk contributors",
       productName: "Doodle Desk",
       version,
       main: "main.cjs",
