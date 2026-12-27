@@ -1,9 +1,6 @@
 # Contributing to Doodle Desk
 
-Thanks for showing up. Doodle Desk is a Windows port and 50-skill fork of [Chop](https://github.com/ReedG20/chop). You do **not** need to sign a CLA here — by opening a PR you license the change under [AGPL-3.0](LICENSE), same as the rest of the repo.
-
-- **Windows port, skills, Director, docs, CI:** open the issue or PR on [Jatinprajapati7869/Doodle-Desk](https://github.com/Jatinprajapati7869/Doodle-Desk).
-- **macOS Chop itself:** consider sending that to [ReedG20/chop](https://github.com/ReedG20/chop) (they have their own CLA).
+Thanks for showing up. Doodle Desk is an open-source desktop video editor for Windows and macOS with 50 built-in editing skills. You do **not** need to sign a CLA here. By opening a PR you license the change under [AGPL-3.0](LICENSE), same as the rest of the repo.
 
 Please read the [code of conduct](CODE_OF_CONDUCT.md). Security problems go [privately](SECURITY.md).
 
@@ -68,7 +65,7 @@ Project conventions live in [AGENTS.md](AGENTS.md). AI-written code is fine if y
 
 ## Adding or improving a skill
 
-The catalog is `apps/desktop/skills/registry.cjs` — 50 named skills in five groups of ten. Implementations live next to it (`assembly.cjs`, `effects.cjs`, `engine.cjs`, `director.cjs`, `analysis.cjs`, `translate.cjs`, …).
+The catalog is `apps/desktop/skills/registry.cjs`: 50 named skills in five groups of ten. Implementations live next to it (`assembly.cjs`, `effects.cjs`, `engine.cjs`, `director.cjs`, `analysis.cjs`, `translate.cjs`, …).
 
 1. Prefer **improving an existing skill** over adding a 51st. Check [docs/Doodle-Desk-verification.md](docs/Doodle-Desk-verification.md) for the current behavior and the known limit.
 2. If you really want a new skill, open an issue first. The IDs, groups, and tests assume a 50-skill catalog.
@@ -86,10 +83,6 @@ The editor works fully locally. Community features need your own Convex dev depl
 
 Use the PR template. Say what changed and how you tested it. For anything visible, include a screenshot (light and dark if the UI changes).
 
-Do not tick a Chop CLA checkbox — that agreement is for [ReedG20/chop](https://github.com/ReedG20/chop), not this repo.
-
-If the same fix belongs upstream, a note in the PR is enough. You don't have to land it in both places yourself.
-
 ## License and trademark
 
-Contributions are [AGPL-3.0](LICENSE). Don't ship the Chop name, logo, or icon as if they were ours — [TRADEMARK.md](TRADEMARK.md). Doodle Desk has its own name and `apps/desktop/art/doodle-desk.svg`.
+Contributions are [AGPL-3.0](LICENSE). Don't ship the Chop name, logo, or icon as if they were ours. See [TRADEMARK.md](TRADEMARK.md). Doodle Desk has its own name and `apps/desktop/art/doodle-desk.svg`.
