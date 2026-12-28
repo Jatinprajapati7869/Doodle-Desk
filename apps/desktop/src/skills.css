@@ -110,6 +110,7 @@
 }
 .skills p[role="alert"] {
   color: light-dark(#aa2828, #ff9b89);
+  overflow-wrap: anywhere;
 }
 .director {
   background: linear-gradient(108deg, #786bff1a, #8885ff06);

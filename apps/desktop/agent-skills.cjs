@@ -160,7 +160,6 @@ async function readAgentSkill(libraryRoot, slug) {
 }
 
 async function copySafeTree(src, dest, budget = { files: 0, bytes: 0 }) {
-  await fs.mkdir(dest, { recursive: true })
   const entries = await fs.readdir(src, { withFileTypes: true })
   for (const entry of entries) {
     if (
@@ -173,6 +172,7 @@ async function copySafeTree(src, dest, budget = { files: 0, bytes: 0 }) {
     const stat = await fs.lstat(from)
     if (stat.isSymbolicLink()) continue
     if (stat.isDirectory()) {
+      await fs.mkdir(to)
       await copySafeTree(from, to, budget)
     } else if (stat.isFile()) {
       budget.files += 1
@@ -199,8 +199,21 @@ async function importAgentSkill(libraryRoot, sourceDir) {
   const slug = SLUG_RE.test(rawSlug) ? rawSlug : "custom-skill"
   const skillsRoot = await directory(join(libraryRoot, "Skills"))
   const dest = join(skillsRoot, slug)
-  await fs.rm(dest, { recursive: true, force: true })
-  await copySafeTree(sourceDir, dest)
+  // Reserve only the custom folder. A matching built-in can still be overridden.
+  try {
+    await fs.mkdir(dest)
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error
+    throw Error(
+      `A custom skill named "${slug}" already exists. Rename the folder before importing it.`
+    )
+  }
+  try {
+    await copySafeTree(sourceDir, dest)
+  } catch (error) {
+    await fs.rm(dest, { recursive: true, force: true, maxRetries: 4 })
+    throw error
+  }
   const { name, description } = parseFrontmatter(content, slug)
   return {
     slug,
