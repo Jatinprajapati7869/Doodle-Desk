@@ -4,7 +4,7 @@ const test = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs/promises")
 const { tmpdir } = require("node:os")
-const { join, delimiter } = require("node:path")
+const { join, delimiter, sep } = require("node:path")
 
 // platform.cjs reads process.platform once at load time, so load a fresh
 // copy per platform to cover the Windows lookup rules on any CI machine.
@@ -71,4 +71,23 @@ test("findTool returns nothing when the tool is not there", async (t) => {
   const root = await fixture(t, ["other.exe"])
   assert.equal(findTool("codex", root), undefined)
   assert.equal(findTool("codex", ""), undefined)
+})
+
+test("inside accepts the folder itself and its children", () => {
+  const { inside } = require("./platform.cjs")
+  const dir = join(tmpdir(), "a", "b")
+
+  assert.equal(inside(dir, dir), true)
+  assert.equal(inside(dir, join(dir, "c")), true)
+})
+
+test("inside rejects a sibling with the same prefix, a parent and a traversal out", () => {
+  const { inside } = require("./platform.cjs")
+  const parent = join(tmpdir(), "a")
+  const dir = join(parent, "b")
+
+  assert.equal(inside(dir, join(parent, "bc")), false)
+  assert.equal(inside(dir, parent), false)
+  // path.join would normalize away the ".." before inside sees it.
+  assert.equal(inside(dir, [dir, "..", "c"].join(sep)), false)
 })
