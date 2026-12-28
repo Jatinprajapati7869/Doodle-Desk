@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "test:unit": "node --test apps/desktop/agent-skills.test.mjs apps/desktop/community-limits.test.mjs apps/desktop/platform.test.mjs apps/desktop/projects.test.mjs apps/desktop/providers.test.mjs apps/desktop/release.test.mjs apps/desktop/identity.test.mjs apps/desktop/skills.test.mjs apps/desktop/skills/analysis.test.mjs apps/desktop/skills/review.test.mjs apps/desktop/skills/engine.test.mjs apps/desktop/skills/roundtrip.test.mjs apps/desktop/keybindings.test.mjs",
+    "test:unit": "node --test apps/desktop/agent-skills.test.mjs apps/desktop/community-limits.test.mjs apps/desktop/platform.test.mjs apps/desktop/projects.test.mjs apps/desktop/providers.test.mjs apps/desktop/release.test.mjs apps/desktop/identity.test.mjs apps/desktop/skills.test.mjs apps/desktop/skills/analysis.test.mjs apps/desktop/skills/review.test.mjs apps/desktop/skills/engine.test.mjs apps/desktop/skills/roundtrip.test.mjs apps/desktop/keybindings.test.mjs apps/desktop/links.test.mjs",
     "test:desktop": "node apps/desktop/test-desktop.mjs",
     "dev": "bun run --cwd apps/desktop dev",
     "lint": "turbo lint",
