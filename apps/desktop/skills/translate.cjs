@@ -2,8 +2,10 @@
 const languages = ["en", "es", "fr", "hi", "zh"]
 // Only installed local packages are used. Text is passed through stdin.
 function translate(lines, pair, signal) {
-  const [source, target] = pair.split("-")
+  const parts = typeof pair === "string" ? pair.split("-") : []
+  const [source, target] = parts
   if (
+    parts.length !== 2 ||
     !languages.includes(source) ||
     !languages.includes(target) ||
     source === target
