@@ -527,6 +527,35 @@ test("Claude aliases resolve to the versions the CLI reports", async (t) => {
   )
 })
 
+test("modelChoices keeps the newest version per suffix family", async () => {
+  const { modelChoices } = await import("./src/modelChoices.ts")
+  // Numeric version compare: 5.10 beats 5.9, and -codex is its own family.
+  assert.deepEqual(
+    modelChoices(["gpt-5.9", "gpt-5.10", "gpt-5.10-codex", "gpt-5.9-codex", "o3"], ""),
+    { choices: ["gpt-5.10", "gpt-5.10-codex", "o3"], older: ["gpt-5.9", "gpt-5.9-codex"] }
+  )
+  // A custom id that is not in the catalog stays selectable.
+  assert.deepEqual(modelChoices(["gpt-5.10"], "my-custom-model"), {
+    choices: ["gpt-5.10", "my-custom-model"],
+    older: [],
+  })
+  // Empty selected is dropped and catalog duplicates only show once.
+  assert.deepEqual(modelChoices(["gpt-5.10", "gpt-5.10", "o3", "o3"], ""), {
+    choices: ["gpt-5.10", "o3"],
+    older: [],
+  })
+  // A selected older version lands in older, not choices.
+  assert.deepEqual(modelChoices(["gpt-5.10"], "gpt-5.9"), {
+    choices: ["gpt-5.10"],
+    older: ["gpt-5.9"],
+  })
+  // Unversioned aliases are their own family and stay selectable.
+  assert.deepEqual(modelChoices(["opus", "sonnet"], "opus"), {
+    choices: ["opus", "sonnet"],
+    older: [],
+  })
+})
+
 test("generated titles keep the folder and never replace a chosen name", async (t) => {
   const { titleFrom, fastModel } = require("./titles.cjs")
   const root = await fs.mkdtemp(join(tmpdir(), "chop-titles-"))
