@@ -1,5 +1,5 @@
-const releases = "https://github.com/ReedG20/chop-releases/releases"
-const asset = "Chop-mac-arm64.zip"
+const releases = "https://github.com/Jatinprajapati7869/Doodle-Desk/releases"
+const asset = "Doodle-Desk-mac-arm64.zip"
 
 function manifest(version, sha256, size) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error("Expected a stable version")
@@ -10,7 +10,7 @@ function manifest(version, sha256, size) {
         version,
         updateTo: {
           version,
-          name: "Chop " + version,
+          name: "Doodle Desk " + version,
           pub_date: new Date().toISOString(),
           notes: "See GitHub Releases for changes.",
           url: releases + "/download/v" + version + "/" + asset,
@@ -24,21 +24,26 @@ function manifest(version, sha256, size) {
 
 // Squirrel verifies the update against this app’s signature and applies it on
 // normal quit. Never force a restart while a render or agent could be running.
-function updates({ autoUpdater, dialog, shell }, enabled) {
-  const label = "Check for Updates…"
-  if (!enabled)
+// The feed only exists for macOS. Windows builds open the Releases page.
+function updates(
+  { autoUpdater, dialog, shell },
+  enabled,
+  platform = process.platform
+) {
+  if (platform !== "darwin" || !enabled)
     return {
       label: "View Releases…",
       click: () => shell.openExternal(releases),
     }
+  const label = "Check for Updates…"
   let status = "idle"
   let requested = false
   function finish(next) {
     status = next
     if (requested) {
       const message = {
-        ready: "Chop will update the next time you quit.",
-        current: "Chop is up to date.",
+        ready: "Doodle Desk will update the next time you quit.",
+        current: "Doodle Desk is up to date.",
         error: "Couldn’t check for updates. Try again later.",
       }[next]
       void dialog.showMessageBox({ message, buttons: ["OK"] })
@@ -71,9 +76,9 @@ function updates({ autoUpdater, dialog, shell }, enabled) {
 function offerInstall({ app, dialog }) {
   const choice = dialog.showMessageBoxSync({
     type: "question",
-    message: "Move Chop to Applications?",
+    message: "Move Doodle Desk to Applications?",
     detail:
-      "Chop will reopen from Applications so you can eject the disk image.",
+      "Doodle Desk will reopen from Applications so you can eject the disk image.",
     buttons: ["Move to Applications", "Continue Here"],
     defaultId: 0,
     cancelId: 1,
@@ -97,12 +102,12 @@ function offerInstall({ app, dialog }) {
   dialog.showMessageBoxSync({
     type: "info",
     message: conflict
-      ? "Chop is already in Applications"
-      : "Chop couldn’t move to Applications",
+      ? "Doodle Desk is already in Applications"
+      : "Doodle Desk couldn’t move to Applications",
     detail:
-      "To finish installing, quit Chop and drag it to Applications in Finder.",
+      "To finish installing, quit Doodle Desk and drag it to Applications in Finder.",
     buttons: ["Continue Here"],
   })
   return false
 }
-module.exports = { manifest, asset, updates, offerInstall }
+module.exports = { manifest, asset, updates, offerInstall, releases }
