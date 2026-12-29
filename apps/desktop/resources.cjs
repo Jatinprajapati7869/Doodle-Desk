@@ -1,7 +1,16 @@
 const { spawn } = require("node:child_process")
-const { join, extname } = require("node:path")
+const { join, extname, basename } = require("node:path")
 const fs = require("node:fs/promises")
+const { existsSync } = require("node:fs")
+const { createWriteStream } = require("node:fs")
+const { Readable, Transform } = require("node:stream")
+const { pipeline } = require("node:stream/promises")
 const { randomUUID } = require("node:crypto")
+const {
+  ensureYtDlp,
+  bundledYtDlp,
+  managedYtDlp,
+} = require("./media-binaries.cjs")
 const {
   atomic,
   importAsset,
@@ -217,6 +226,194 @@ async function storeStyle(library, input, sources) {
   return { id, name, detail, assets, ...extra }
 }
 
+const MEDIA_EXTENSIONS = new Set([
+  ".mp4",
+  ".mov",
+  ".webm",
+  ".mkv",
+  ".m4v",
+  ".m4a",
+  ".mp3",
+])
+const MAX_DOWNLOAD = 4 * 1024 ** 3
+
+function abortedDownload(signal) {
+  if (!signal?.aborted) return null
+  const error = Error("Cancelled")
+  error.name = "AbortError"
+  return error
+}
+
+function mediaExtensionFromMime(type) {
+  return (
+    {
+      "video/mp4": ".mp4",
+      "video/webm": ".webm",
+      "video/quicktime": ".mov",
+      "video/x-matroska": ".mkv",
+      "video/x-m4v": ".m4v",
+      "audio/mp4": ".m4a",
+      "audio/x-m4a": ".m4a",
+      "audio/m4a": ".m4a",
+      "audio/mpeg": ".mp3",
+      "audio/mp3": ".mp3",
+    }[type] || null
+  )
+}
+
+function mediaExtensionFromDisposition(value) {
+  const match = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(value || "")
+  if (!match) return null
+  let name = match[1].trim().replace(/^"|"$/g, "")
+  try {
+    name = decodeURIComponent(name)
+  } catch {}
+  const ext = extname(name).toLowerCase()
+  return MEDIA_EXTENSIONS.has(ext) ? ext : null
+}
+
+// Direct media URLs need no extractor: stream them straight to disk. Pages
+// return HTML or another non-media type, so they fall through to yt-dlp.
+async function directDownload(link, work, signal) {
+  let response
+  try {
+    response = await fetch(link.href, {
+      redirect: "follow",
+      signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (compatible; DoodleDesk/1.0; +https://github.com/Jatinprajapati7869/Doodle-Desk)",
+        Accept: "*/*",
+      },
+    })
+  } catch (error) {
+    if (signal?.aborted) throw abortedDownload(signal)
+    return null
+  }
+  if (!response.ok || !response.body) {
+    await response.body?.cancel?.().catch(() => {})
+    return null
+  }
+  const type = (response.headers.get("content-type") || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase()
+  if (/^(text\/|application\/(json|xml|xhtml))/.test(type)) {
+    await response.body.cancel().catch(() => {})
+    return null
+  }
+  const length = Number(response.headers.get("content-length") || 0)
+  if (length > MAX_DOWNLOAD) {
+    await response.body.cancel().catch(() => {})
+    throw Error("This video is larger than the 4 GB download limit.")
+  }
+  let pathName = basename(link.pathname)
+  try {
+    pathName = decodeURIComponent(pathName)
+  } catch {}
+  const urlExt = extname(pathName).toLowerCase()
+  const ext =
+    (MEDIA_EXTENSIONS.has(urlExt) && urlExt) ||
+    mediaExtensionFromDisposition(
+      response.headers.get("content-disposition") || ""
+    ) ||
+    mediaExtensionFromMime(type)
+  if (!ext) {
+    await response.body.cancel().catch(() => {})
+    return null
+  }
+  const name = "video" + ext
+  const target = join(work, name)
+  let size = 0
+  const meter = new Transform({
+    transform(chunk, encoding, callback) {
+      size += chunk.length
+      callback(
+        size > MAX_DOWNLOAD
+          ? Error("This video is larger than the 4 GB download limit.")
+          : null,
+        chunk
+      )
+    },
+  })
+  try {
+    await pipeline(
+      Readable.fromWeb(response.body),
+      meter,
+      createWriteStream(target),
+      { signal }
+    )
+  } catch (error) {
+    await fs.rm(target, { force: true }).catch(() => {})
+    if (signal?.aborted) throw abortedDownload(signal)
+    if (/4 GB/.test(error.message)) throw error
+    return null
+  }
+  if (!size) {
+    await fs.rm(target, { force: true }).catch(() => {})
+    return null
+  }
+  return {
+    name,
+    title: pathName
+      ? basename(pathName, extname(pathName))
+      : link.hostname,
+  }
+}
+
+function ffmpegLocation() {
+  const platform = require("./platform.cjs")
+  if (process.platform === "win32") {
+    const exe = join(platform.mediaBin, "ffmpeg.exe")
+    if (existsSync(exe)) return exe
+  }
+  return platform.findTool("ffmpeg")
+}
+
+async function resolveDownloader(signal) {
+  const { python } = require("./media-tools.cjs")
+  const platform = require("./platform.cjs")
+  const moduleDir = join(__dirname, "node_modules", "chop-downloader")
+  const env = {
+    ...process.env,
+    PATH: platform.toolPath(),
+    PYTHONPATH: moduleDir,
+    PYTHONDONTWRITEBYTECODE: "1",
+  }
+  const native = (command) => ({
+    command,
+    prefix: [],
+    env: { ...env, ELECTRON_RUN_AS_NODE: "1" },
+    nodeRuntime: "node:" + process.execPath,
+  })
+  const bundled = bundledYtDlp()
+  if (bundled) return native(bundled)
+  if (existsSync(python))
+    return {
+      command: python,
+      prefix: ["-I", "-B", "-m", "yt_dlp"],
+      env: { ...env, ELECTRON_RUN_AS_NODE: "1" },
+      nodeRuntime: "node:" + process.execPath,
+    }
+  if (existsSync(join(moduleDir, "yt_dlp")))
+    return {
+      command: process.platform === "win32" ? "python" : "python3",
+      prefix: ["-m", "yt_dlp"],
+      env,
+      nodeRuntime: "node",
+    }
+  const managed = managedYtDlp()
+  if (existsSync(managed)) return native(managed)
+  try {
+    return native(await ensureYtDlp(signal))
+  } catch (error) {
+    if (signal?.aborted) throw abortedDownload(signal)
+    throw Error(
+      "Couldn’t prepare the video downloader. Check your internet connection and try again, or attach a local file."
+    )
+  }
+}
+
 async function download(root, url, signal) {
   const link = new URL(url)
   if (
@@ -228,94 +425,86 @@ async function download(root, url, signal) {
   const folder = await directory(join(root, "Downloads"))
   const work = await fs.mkdtemp(join(folder, ".download-"))
   try {
-    const { python, bin } = require("./media-tools.cjs")
-    const standalone = require("node:fs").existsSync(python)
-    const moduleDir = join(__dirname, "node_modules", "chop-downloader")
-    const bundled = require("node:fs").existsSync(join(moduleDir, "yt_dlp"))
-    const env = {
-      ...process.env,
-      ...(standalone && { ELECTRON_RUN_AS_NODE: "1" }),
-      PATH: require("./platform.cjs").toolPath(),
-      PYTHONPATH: moduleDir,
-      PYTHONDONTWRITEBYTECODE: "1",
-    }
-    const args = [
-      "--ignore-config",
-      "--no-playlist",
-      "--no-cache-dir",
-      "--no-progress",
-      "--retries",
-      "1",
-      "--socket-timeout",
-      "20",
-      "--max-filesize",
-      "4G",
-      "--no-js-runtimes",
-      "--js-runtimes",
-      standalone ? "node:" + process.execPath : "node",
-      ...(standalone ? ["--ffmpeg-location", bin] : []),
-      "-S",
-      "vcodec:h264,acodec:aac,ext:mp4:m4a",
-      "--merge-output-format",
-      "mp4",
-      "-o",
-      "video.%(ext)s",
-      "--print",
-      "after_move:%(title)s",
-      "--",
-      link.href,
-    ]
-    const child = spawn(
-      standalone
-        ? python
-        : bundled
-          ? process.platform === "win32"
-            ? "python"
-            : "python3"
-          : "yt-dlp",
-      standalone
-        ? ["-I", "-B", "-m", "yt_dlp", ...args]
-        : bundled
-          ? ["-m", "yt_dlp", ...args]
-          : args,
-      {
-        windowsHide: true,
-        cwd: work,
-        env,
-        signal,
-        stdio: ["ignore", "pipe", "pipe"],
-      }
-    )
-    let title = "",
-      reason = ""
-    child.stdout.on("data", (data) => (title = (title + data).slice(-500)))
-    child.stderr.on("data", (data) => (reason = (reason + data).slice(-1200)))
-    await new Promise((resolve, reject) => {
-      child.on("error", (e) =>
-        reject(
-          Error(
-            e.code === "ENOENT"
-              ? "Install yt-dlp on PATH and restart, or attach a local file. For a product page, upload its photos."
-              : e.message
+    let name
+    let title = ""
+    const direct = await directDownload(link, work, signal)
+    if (direct) {
+      name = direct.name
+      title = direct.title
+    } else {
+      const downloader = await resolveDownloader(signal)
+      const ffmpeg = ffmpegLocation()
+      const args = [
+        "--ignore-config",
+        "--no-playlist",
+        "--no-cache-dir",
+        "--no-progress",
+        "--retries",
+        "1",
+        "--socket-timeout",
+        "20",
+        "--max-filesize",
+        "4G",
+        "--no-js-runtimes",
+        "--js-runtimes",
+        downloader.nodeRuntime,
+        ...(ffmpeg ? ["--ffmpeg-location", ffmpeg] : []),
+        "-S",
+        "vcodec:h264,acodec:aac,ext:mp4:m4a",
+        "--merge-output-format",
+        "mp4",
+        "-o",
+        "video.%(ext)s",
+        "--print",
+        "after_move:%(title)s",
+        "--",
+        link.href,
+      ]
+      const child = spawn(
+        downloader.command,
+        [...downloader.prefix, ...args],
+        {
+          windowsHide: true,
+          cwd: work,
+          env: downloader.env,
+          signal,
+          stdio: ["ignore", "pipe", "pipe"],
+        }
+      )
+      let reason = ""
+      child.stdout.on("data", (data) => (title = (title + data).slice(-500)))
+      child.stderr.on("data", (data) => (reason = (reason + data).slice(-1200)))
+      await new Promise((resolve, reject) => {
+        child.on("error", (error) =>
+          reject(
+            signal?.aborted
+              ? abortedDownload(signal)
+              : Error(
+                  error.code === "ENOENT"
+                    ? "Couldn’t start the video downloader. Attach a local file, or upload photos of a product page."
+                    : error.message
+                )
           )
         )
+        child.on("close", (code) =>
+          code === 0
+            ? resolve()
+            : reject(
+                signal?.aborted
+                  ? abortedDownload(signal)
+                  : Error(reason.trim().split("\n").at(-1) || "Video unavailable.")
+              )
+        )
+      })
+      name = (await fs.readdir(work)).find((file) =>
+        /^video\.(mp4|mov|webm|mkv|m4v|m4a|mp3)$/i.test(file)
       )
-      child.on("close", (code) =>
-        code === 0
-          ? resolve()
-          : reject(
-              Error(reason.trim().split("\n").at(-1) || "Video unavailable.")
-            )
-      )
-    })
-    const name = (await fs.readdir(work)).find((f) =>
-      /^video\.(mp4|mov|webm|mkv|m4v|m4a|mp3)$/i.test(f)
-    )
-    if (!name) throw Error("No supported media file was downloaded.")
+      if (!name) throw Error("No supported media file was downloaded.")
+    }
     const ext = extname(name)
     const item = await importAsset(
       {
-        name: (title.trim().slice(0, 115) || link.hostname) + ext,
+        name: ((title || "").trim().slice(0, 115) || link.hostname) + ext,
         mime:
           {
             ".webm": "video/webm",

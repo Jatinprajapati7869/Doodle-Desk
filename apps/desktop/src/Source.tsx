@@ -149,7 +149,7 @@ export function Source({
       if (transcript.length) set(transcript)
     } catch {
       warn(
-        "Couldn’t transcribe this clip. Check for English speech and an internet connection for the first download, then try again."
+        "Couldn’t transcribe this clip. Check that it has speech and that you’re online for the first model download, then try again."
       )
     } finally {
       setModelProgress(null)
@@ -185,7 +185,7 @@ export function Source({
         {speech && !words.length && (
           <button
             className="pill"
-            title="Transcribe English on this computer. The first use downloads a 488 MB speech model."
+            title="Transcribe speech on this computer. Detects the spoken language and downloads a small speech model on first use."
             data-command={busy ? "Cancel transcription" : "Transcribe locally"}
             onClick={transcribe}
           >
