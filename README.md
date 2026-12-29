@@ -38,19 +38,10 @@ bun run package:win
 & ".\release\Doodle Desk-win32-x64\Doodle Desk.exe"
 ```
 
-Keep the whole `Doodle Desk-win32-x64` folder together. The build is unsigned and bundles FFmpeg and FFprobe. HyperFrames downloads its headless browser on first export unless you set `CHOP_HEADLESS_DIR` to an unpacked Windows Chrome Headless Shell folder before packaging.
+Keep the whole `Doodle Desk-win32-x64` folder together. The build is unsigned and bundles FFmpeg, FFprobe, `yt-dlp.exe` and Chrome Headless Shell, so exports and URL downloads work without installing anything extra. `package:win` downloads the pinned yt-dlp and Chrome Headless Shell builds while packaging; set `CHOP_YTDLP_PATH` or `CHOP_HEADLESS_DIR` to use local copies on an offline build machine.
 
-- Transcription and URL downloads need `whisper-cli.exe` and `yt-dlp.exe` on PATH.
-- Automatic subtitle translation (skill 47) needs Python on PATH with Argos Translate and a language pack for your pair. In PowerShell:
-
-  ```powershell
-  python --version
-  python -m pip install argostranslate
-  argospm update
-  argospm install translate-en_es
-  ```
-
-  Replace `en_es` with your source and target codes (for example `en_fr`). If `python` is not recognized, install Python from python.org and tick "Add python.exe to PATH", then reopen PowerShell. Without Argos or the pack, the skill still lets you enter translated lines manually.
+- Transcription and subtitle translation (skill 47) run in the app using the ONNX runtime that already ships with `kokoro-js`. Transcription auto-detects the spoken language with a quantized Whisper base model (~80 MB); translation supports English, Spanish, French, Hindi and Chinese (direct Opus-MT models, with English as the pivot for other pairs, ~110 MB per model). Models download on first use into the user data `Media Cache/models` folder and are cached for offline reuse. Python, Argos Translate, Whisper CLI and language packs are no longer needed.
+- URL downloads stream direct media links straight to disk. Site pages use the bundled `yt-dlp.exe`; development builds fetch the pinned yt-dlp binary automatically on first use. No PATH setup is required.
 - AI agents need a separate sign-in to Codex or Claude Code. The sample project and local skills work without either agent.
 - Shortcuts are Ctrl+K for commands, Ctrl+, for Settings, and Alt for the menu bar.
 
