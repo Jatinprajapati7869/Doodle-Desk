@@ -33,6 +33,12 @@ function configureMedia(app, testing) {
       "Media Cache"
     )
   }
+  process.env.DOODLE_AI_CACHE ||= join(
+    app.getPath("userData"),
+    "Media Cache",
+    "models"
+  )
+  process.env.DOODLE_TOOLS_DIR ||= join(app.getPath("userData"), "Tools")
   // Leave this unset on a clean Mac. HyperFrames downloads its pinned
   // headless browser on first export and reuses its private cache.
   const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
