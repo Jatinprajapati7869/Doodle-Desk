@@ -189,10 +189,10 @@ async function renderFrame(page, htmlPath, skillId) {
         const seeked = new Promise((resolve) => {
           let timer
           const done = () => {
-              clearTimeout(timer)
-              clip.removeEventListener("seeked", done)
-              resolve()
-            }
+            clearTimeout(timer)
+            clip.removeEventListener("seeked", done)
+            resolve()
+          }
           timer = setTimeout(done, 2000)
           clip.addEventListener("seeked", done, { once: true })
         })
@@ -312,7 +312,12 @@ async function main() {
           continue
         }
         const baseline = JSON.parse(await readFile(target, "utf8"))
-        if (!isDeepStrictEqual(comparableSnapshot(snapshot), comparableSnapshot(baseline))) {
+        if (
+          !isDeepStrictEqual(
+            comparableSnapshot(snapshot),
+            comparableSnapshot(baseline)
+          )
+        ) {
           failures.push(
             `${skill.id} ${skill.name}: report notes changed\n   expected: ${JSON.stringify(baseline)}\n   actual:   ${JSON.stringify(snapshot)}`
           )
