@@ -618,6 +618,8 @@ export function Skills({
       </label>
     )
   }
+  const showingAgentList = tab === "agent" && !skill && !activeAgentSkill
+  const errorMessage = error && <p role="alert">{error}</p>
   return (
     <WorkspacePage close={close}>
       <div className="skills">
@@ -780,6 +782,7 @@ export function Skills({
                     Import skill folder
                   </button>
                 </div>
+                {errorMessage}
                 <div className="skill-grid">
                   {agentSkills
                     .filter(
@@ -1459,7 +1462,7 @@ export function Skills({
               )}
             </div>
           )}
-          {error && <p role="alert">{error}</p>}
+          {!showingAgentList && errorMessage}
         </div>
       </div>
     </WorkspacePage>

@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { EventEmitter } from "node:events"
 import { countExport } from "./export-counts.cjs"
-import { manifest, updates, offerInstall } from "./updates.cjs"
+import { manifest, updates, offerInstall, asset, releases } from "./updates.cjs"
 
 test("export counts respect privacy settings and are anonymous and best effort", async () => {
   const delivered = []
@@ -50,8 +50,10 @@ test("the Mac feed pins the version, size and hash to one signed archive", () =>
   assert.equal(release.updateTo.version, release.version)
   assert.equal(
     release.updateTo.url,
-    "https://github.com/ReedG20/chop-releases/releases/download/v0.1.0/Chop-mac-arm64.zip"
+    "https://github.com/Jatinprajapati7869/Doodle-Desk/releases/download/v0.1.0/Doodle-Desk-mac-arm64.zip"
   )
+  assert.equal(asset, "Doodle-Desk-mac-arm64.zip")
+  assert.equal(release.updateTo.name, "Doodle Desk 0.1.0")
   assert.equal(release.updateTo.size, 100)
   assert.equal(release.updateTo.sha256, "a".repeat(64))
   assert.throws(() => manifest("nightly", "", 0))
@@ -67,16 +69,16 @@ test("updates coalesce requests, recover offline and wait for normal quit", () =
   autoUpdater.setFeedURL = (feed) => {
     assert.deepEqual(feed, {
       serverType: "json",
-      url: "https://github.com/ReedG20/chop-releases/releases/latest/download/releases.json",
+      url: releases + "/latest/download/releases.json",
     })
   }
   const desktop = {
     autoUpdater,
     dialog: { showMessageBox: ({ message }) => notices.push(message) },
   }
-  assert.equal(updates(desktop, false).label, "View Releases…")
+  assert.equal(updates(desktop, false, "darwin").label, "View Releases…")
   assert.equal(calls, 0)
-  const menu = updates(desktop, true)
+  const menu = updates(desktop, true, "darwin")
   assert.equal(calls, 1)
   autoUpdater.emit("error", Error("offline"))
   assert.equal(notices.length, 0)
@@ -90,6 +92,27 @@ test("updates coalesce requests, recover offline and wait for normal quit", () =
   assert.match(notices.pop(), /quit/)
   menu.click()
   assert.equal(calls, 3)
+})
+
+test("Windows builds open Doodle Desk releases instead of the Mac update feed", () => {
+  const autoUpdater = new EventEmitter()
+  autoUpdater.checkForUpdates = () =>
+    assert.fail("Windows must not check the Mac update feed")
+  autoUpdater.setFeedURL = () =>
+    assert.fail("Windows must not configure the Mac update feed")
+  const opened = []
+  const desktop = {
+    autoUpdater,
+    dialog: { showMessageBox: () => assert.fail("no dialog expected") },
+    shell: { openExternal: (url) => opened.push(url) },
+  }
+  for (const enabled of [true, false]) {
+    const menu = updates(desktop, enabled, "win32")
+    assert.equal(menu.label, "View Releases…")
+    menu.click()
+  }
+  assert.deepEqual(opened, [releases, releases])
+  assert.match(releases, /Doodle-Desk\/releases$/)
 })
 
 test("opening the installer copy offers a move without replacing an existing app", () => {

@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises"
+import { mkdtemp, mkdir, writeFile, readFile, rm, stat, truncate } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createRequire } from "node:module"
@@ -87,6 +87,58 @@ test("built-in agent skills, presets, runtimes, and custom SKILL.md import", asy
       new Function(content) // valid syntax
     }
   }
+})
+
+test("a duplicate import preserves the original custom skill and its files", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "desk-skill-import-"))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 4 }))
+
+  const first = join(root, "one", "brand")
+  const second = join(root, "two", "Brand")
+  await mkdir(join(first, "assets"), { recursive: true })
+  await mkdir(second, { recursive: true })
+  await writeFile(join(first, "SKILL.md"), "# Original")
+  await writeFile(join(first, "assets", "style.txt"), "Original style")
+  await writeFile(join(second, "SKILL.md"), "# Replacement")
+
+  await importAgentSkill(root, first)
+  await assert.rejects(importAgentSkill(root, second), /brand.*already exists/i)
+  assert.equal((await readAgentSkill(root, "brand")).content, "# Original")
+  assert.equal(
+    await readFile(join(root, "Skills", "brand", "assets", "style.txt"), "utf8"),
+    "Original style"
+  )
+})
+
+test("a custom skill can still override a built-in skill", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "desk-skill-override-"))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 4 }))
+
+  const slug = "doodle-callouts"
+  const source = join(root, "incoming", slug)
+  await mkdir(source, { recursive: true })
+  await writeFile(join(source, "SKILL.md"), "# Custom callouts")
+  assert.equal((await readAgentSkill(root, slug)).builtin, true)
+  await importAgentSkill(root, source)
+  assert.equal((await readAgentSkill(root, slug)).content, "# Custom callouts")
+  await removeAgentSkill(root, slug)
+  assert.equal((await readAgentSkill(root, slug)).builtin, true)
+})
+
+test("a failed copy leaves the skill name available for retry", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "desk-skill-retry-"))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 4 }))
+
+  const source = join(root, "retry")
+  await mkdir(source)
+  await writeFile(join(source, "SKILL.md"), "# Retry")
+  const asset = join(source, "large.txt")
+  await writeFile(asset, "")
+  await truncate(asset, 10 * 1024 * 1024 + 1)
+  await assert.rejects(importAgentSkill(root, source), /file limit/)
+  await assert.rejects(stat(join(root, "Skills", "retry")), { code: "ENOENT" })
+  await rm(asset)
+  assert.equal((await importAgentSkill(root, source)).slug, "retry")
 })
 
 test("creative-tools explains invalid commands before reading a plan", async (t) => {

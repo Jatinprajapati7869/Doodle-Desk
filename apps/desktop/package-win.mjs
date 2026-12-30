@@ -3,11 +3,21 @@ import { execFileSync } from "node:child_process"
 import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import sharp from "sharp"
 const require = createRequire(import.meta.url)
 const root = import.meta.dirname
 const { version, optionalDependencies } = require("./package.json")
+const { downloadYtDlp } = require("./media-binaries.cjs")
+async function findFile(dir, name) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const at = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      const found = await findFile(at, name)
+      if (found) return found
+    } else if (entry.name === name) return at
+  }
+}
 if (process.platform !== "win32" || process.arch !== "x64")
   throw Error("Build on Windows x64")
 const temp = await mkdtemp(join(tmpdir(), "chop-win-"))
@@ -65,11 +75,48 @@ try {
     ["install", "--production", "--ignore-scripts", "--linker", "hoisted"],
     { cwd: dir, stdio: "inherit" }
   )
+  console.log("Bundling yt-dlp...")
+  const ytdlp = join(dir, "media", "bin", "yt-dlp.exe")
+  await mkdir(dirname(ytdlp), { recursive: true })
+  if (process.env.CHOP_YTDLP_PATH)
+    await cp(resolve(process.env.CHOP_YTDLP_PATH), ytdlp)
+  else await downloadYtDlp(ytdlp, { platform: "win32", arch: "x64" })
+  const browserTarget = join(dir, "media", "browser")
   if (process.env.CHOP_HEADLESS_DIR) {
     const browser = resolve(process.env.CHOP_HEADLESS_DIR)
     if (!(await readdir(browser)).includes("chrome-headless-shell.exe"))
       throw Error("Expected Chrome Headless Shell in CHOP_HEADLESS_DIR")
-    await cp(browser, join(dir, "media/browser"), {
+    await cp(browser, browserTarget, {
+      recursive: true,
+      filter: (file) => !file.endsWith(".log"),
+    })
+  } else {
+    console.log("Bundling Chrome Headless Shell...")
+    const cache = join(temp, "hyperframes-cache")
+    const hyperframes = join(
+      dirname(require.resolve("hyperframes/package.json")),
+      "bin/hyperframes.mjs"
+    )
+    const browserEnv = {
+      ...process.env,
+      HYPERFRAMES_CACHE_DIR: cache,
+      DO_NOT_TRACK: "1",
+    }
+    delete browserEnv.HYPERFRAMES_BROWSER_PATH
+    delete browserEnv.PRODUCER_HEADLESS_SHELL_PATH
+    delete browserEnv.PUPPETEER_EXECUTABLE_PATH
+    execFileSync(process.execPath, [hyperframes, "browser", "ensure"], {
+      cwd: root,
+      stdio: "inherit",
+      env: browserEnv,
+    })
+    const executable = await findFile(
+      join(cache, "chrome"),
+      "chrome-headless-shell.exe"
+    )
+    if (!executable)
+      throw Error("Expected chrome-headless-shell.exe after browser ensure")
+    await cp(dirname(executable), browserTarget, {
       recursive: true,
       filter: (file) => !file.endsWith(".log"),
     })

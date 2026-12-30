@@ -104,7 +104,7 @@ try {
   await writeFile(
     join(dir, "package.json"),
     JSON.stringify({
-      name: "chop-desktop",
+      name: "doodle-desk",
       productName: "Doodle Desk",
       main: "main.cjs",
       version,

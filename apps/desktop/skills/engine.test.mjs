@@ -15,10 +15,56 @@ const require = createRequire(import.meta.url)
 const { catalog, validate } = require("./registry.cjs")
 const { analyze, run } = require("./analysis.cjs")
 const { build } = require("./engine.cjs")
+const { translate } = require("./translate.cjs")
 const { inspectComposition } = require("../projects.cjs")
 if (process.platform === "win32")
   process.env.PATH =
     require("../platform.cjs").mediaBin + ";" + process.env.PATH
+
+function translateSyncError(pair) {
+  const controller = new AbortController()
+  try {
+    translate(["hi"], pair, controller.signal).catch(() => {})
+  } catch (error) {
+    return error
+  } finally {
+    controller.abort()
+  }
+  return null
+}
+
+test("translate rejects a pair with more than two parts", () => {
+  assert.equal(
+    translateSyncError("en-es-fr")?.message,
+    "Choose a language pair."
+  )
+})
+
+test("translate rejects a missing or non-string pair", () => {
+  for (const pair of [undefined, null, 42])
+    assert.equal(
+      translateSyncError(pair)?.message,
+      "Choose a language pair.",
+      String(pair)
+    )
+})
+
+test("translate rejects en-en and unknown languages", () => {
+  assert.equal(
+    translateSyncError("en-en")?.message,
+    "Choose a language pair."
+  )
+  assert.equal(
+    translateSyncError("xx-en")?.message,
+    "Choose a language pair."
+  )
+})
+
+test("translate lets a valid pair past the check", () => {
+  for (const pair of ["en-es", "hi-zh"])
+    assert.equal(translateSyncError(pair), null, pair)
+})
+
 test("local media fixtures", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "desk skills "))
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 3 }))

@@ -67,10 +67,23 @@ try {
   )
   await button("Tools").click()
   await page.getByRole("button", { name: /^Agent skills \(/ }).click()
+  await page.getByLabel("Search agent skills").fill("")
+  await app.evaluate(({ dialog }, folder) => {
+    const original = dialog.showOpenDialog
+    dialog.showOpenDialog = async () => {
+      dialog.showOpenDialog = original
+      return { canceled: false, filePaths: [folder] }
+    }
+  }, customSkillDir)
+  await button("Import skill folder").press("Enter")
+  const warning = page.locator('.skills [role="alert"]')
+  await expect(warning).toContainText(/custom-brand-kit.*already exists/)
+  await expect(warning).toBeInViewport()
   await page.getByLabel("Search agent skills").fill("Custom Brand Kit")
   await expect(page.locator(".agent-skill-card")).toHaveCount(1)
   await shot("agent-skills-dark")
   await page.locator(".agent-skill-card").first().click()
+  await expect(warning).toHaveCount(0)
   await button("Remove").click()
   await page.getByLabel("Search agent skills").fill("")
   await page.getByRole("button", { name: /^Templates \(/ }).click()

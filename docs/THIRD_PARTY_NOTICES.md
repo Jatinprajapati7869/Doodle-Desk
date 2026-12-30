@@ -14,3 +14,9 @@ Doodle Desk incorporates open-source skills, presets, shaders, and runtime libra
 | Lottie Web | [airbnb/lottie-web](https://github.com/airbnb/lottie-web) | MIT | Bundled locally (`lottie-web`) for deterministic frame-seeked vector animations. |
 | IMG.LY Background Removal | [imgly/background-removal-js](https://github.com/imgly/background-removal-js) | AGPL-3.0 | Bundled locally (`@imgly/background-removal`) for in-renderer WebGPU/WASM product cutouts. |
 | Kokoro JS | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) / `kokoro-js` | Apache-2.0 | Bundled locally (`kokoro-js`) for offline on-demand ONNX voiceover synthesis. |
+| Transformers.js | [huggingface/transformers.js](https://github.com/huggingface/transformers.js) | Apache-2.0 | Runs local speech recognition and subtitle translation through the ONNX runtime bundled with `kokoro-js`. |
+| ONNX Runtime | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT | Native inference runtime used by the bundled Transformers.js stack. |
+| Whisper models | [openai/whisper](https://github.com/openai/whisper) | MIT | Quantized ONNX `Xenova/whisper-base` downloaded on first transcription use. |
+| Opus-MT models | [Helsinki-NLP/Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) | CC-BY-4.0 | Quantized ONNX translation models downloaded on first use. |
+| yt-dlp | [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) | Unlicense | Bundled in Windows builds (and fetched automatically in development) to download videos from supported sites. |
+| Chrome Headless Shell | [Chrome for Testing](https://github.com/GoogleChromeLabs/chrome-for-testing) | BSD-3-Clause and third-party licenses | Bundled headless renderer used by HyperFrames for exports. |
