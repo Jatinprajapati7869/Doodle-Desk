@@ -91,3 +91,63 @@ test("inside rejects a sibling with the same prefix, a parent and a traversal ou
   // path.join would normalize away the ".." before inside sees it.
   assert.equal(inside(dir, [dir, "..", "c"].join(sep)), false)
 })
+
+test("Settings reports local tools without starting a download", async (t) => {
+  // Exercise the same IPC handler as the panel without launching Electron.
+  const electron = require.resolve("electron")
+  const handlers = new Map()
+  require.cache[electron] = {
+    loaded: true,
+    exports: {
+      app: { getPath: tmpdir, on() {} },
+      ipcMain: { handle: (name, fn) => handlers.set(name, fn), on() {} },
+      protocol: { registerSchemesAsPrivileged() {}, handle() {} },
+    },
+  }
+  t.after(() => delete require.cache[electron])
+  const files = new Set()
+  t.mock.method(require("node:fs"), "existsSync", (file) => files.has(file))
+  const binaries = require("./media-binaries.cjs")
+  const ensure = t.mock.method(binaries, "ensureYtDlp", () =>
+    assert.fail("unexpected installation")
+  )
+  const fetch = t.mock.method(globalThis, "fetch", () =>
+    assert.fail("unexpected download")
+  )
+  require("./library.cjs").register(true)
+  const frame = {}
+  const event = { senderFrame: frame, sender: { mainFrame: frame } }
+  const tools = () => handlers.get("chop:tools")(event)
+
+  const commands = new Set()
+  t.mock.method(require("./platform.cjs"), "findTool", (cmd) =>
+    commands.has(cmd)
+  )
+  const bundled = join(
+    import.meta.dirname,
+    "media/bin",
+    process.platform === "win32" ? "yt-dlp.exe" : "yt-dlp"
+  )
+
+  const empty = await tools()
+  assert.equal(empty.Whisper, true, "in-app transcription")
+  assert.equal(empty["yt-dlp"], false)
+  for (const file of [
+    bundled,
+    binaries.managedYtDlp(),
+    require("./media-tools.cjs").python,
+  ]) {
+    files.add(file)
+    assert.equal((await tools())["yt-dlp"], true, file)
+    files.clear()
+  }
+  commands.add("yt-dlp")
+  assert.equal((await tools())["yt-dlp"], true)
+  commands.clear()
+  commands.add(process.platform === "win32" ? "python" : "python3")
+  assert.equal((await tools())["yt-dlp"], false)
+  files.add(join(import.meta.dirname, "node_modules/chop-downloader/yt_dlp"))
+  assert.equal((await tools())["yt-dlp"], true)
+  assert.equal(ensure.mock.callCount(), 0)
+  assert.equal(fetch.mock.callCount(), 0)
+})

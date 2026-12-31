@@ -34,7 +34,9 @@ async function generateVoiceover({ dir, text, voice = "af_heart", testing = fals
   const clean = String(text || "").trim()
   if (!clean || clean.length > 2000)
     throw Error("Enter voiceover narration between 1 and 2000 characters.")
-  const chosen = VOICES.some((v) => v.id === voice) ? voice : VOICES[0].id
+  const chosen = voice === "" ? VOICES[0].id : voice
+  if (!VOICES.some((v) => v.id === chosen))
+    throw Error(`Unknown voice "${chosen}". Choose one of: ${VOICES.map((v) => v.id).join(", ")}`)
   const assetsDir = join(dir, "assets")
   await fs.mkdir(assetsDir, { recursive: true })
   const hash = createHash("sha256")

@@ -1,0 +1,26 @@
+{
+  "id": 46,
+  "name": "Reference analysis",
+  "notes": [
+    "Average color #79797f",
+    "Typical shot 6s · 0 likely cuts",
+    "Mean frame change 25.993 / 255"
+  ],
+  "images": [
+    {
+      "at": 0.24
+    },
+    {
+      "at": 1.5
+    },
+    {
+      "at": 3
+    },
+    {
+      "at": 4.5
+    },
+    {
+      "at": 5.64
+    }
+  ]
+}

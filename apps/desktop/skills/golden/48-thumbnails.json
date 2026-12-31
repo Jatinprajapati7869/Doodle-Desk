@@ -1,0 +1,18 @@
+{
+  "id": 48,
+  "name": "Thumbnails",
+  "notes": [
+    "3 candidates ranked by edge detail. Select a still to save it."
+  ],
+  "images": [
+    {
+      "at": 2.5
+    },
+    {
+      "at": 5.5
+    },
+    {
+      "at": 1.5
+    }
+  ]
+}

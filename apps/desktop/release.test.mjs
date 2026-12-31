@@ -1,6 +1,10 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { EventEmitter } from "node:events"
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { generateVoiceover } from "./voiceover.cjs"
 import { countExport } from "./export-counts.cjs"
 import { manifest, updates, offerInstall, asset, releases } from "./updates.cjs"
 
@@ -143,4 +147,17 @@ test("opening the installer copy offers a move without replacing an existing app
   }
   assert.equal(offerInstall({ app, dialog }), false)
   assert.match(prompts.at(-1), /couldn’t move/)
+})
+
+test("voiceover defaults only omitted or empty voice IDs to Heart", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "voiceover-"))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const options = { dir, text: "Offline test", testing: true }
+  assert.equal((await generateVoiceover(options)).voice, "af_heart")
+  assert.equal((await generateVoiceover({ ...options, voice: "" })).voice, "af_heart")
+  assert.equal((await generateVoiceover({ ...options, voice: "am_adam" })).voice, "am_adam")
+  await assert.rejects(
+    generateVoiceover({ ...options, voice: "not-a-voice" }),
+    /Unknown voice.*not-a-voice.*af_heart.*am_adam/,
+  )
 })

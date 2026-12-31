@@ -574,16 +574,19 @@ function register(testing, shareExports) {
     }
   })
   handle("tools", () => {
+    const { bundledYtDlp, managedYtDlp } = require("./media-binaries.cjs")
     const exists = require("node:fs").existsSync
     const has = (cmd) => Boolean(require("./platform.cjs").findTool(cmd))
     return {
       Codex: has("codex"),
       "Claude Code": has("claude"),
-      Whisper: has("whisper-cli"),
+      Whisper: true,
       FFmpeg: has("ffmpeg"),
       FFprobe: has("ffprobe"),
 
       "yt-dlp":
+        Boolean(bundledYtDlp()) ||
+        exists(managedYtDlp()) ||
         exists(require("./media-tools.cjs").python) ||
         has("yt-dlp") ||
         (has(process.platform === "win32" ? "python" : "python3") &&

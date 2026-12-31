@@ -56,6 +56,8 @@ bun run build
 
 On Windows, `bun run test:desktop` runs the isolated hidden Electron suite. To test a packaged build, set `CHOP_APP` to the absolute path of `Doodle Desk.exe`. Set `CHOP_RENDER_TEST=1` to include MP4 export checks, and set `CHOP_SHOTS` to an existing absolute directory for screenshots.
 
+`bun run test:golden` renders every built-in skill in Chromium from a synthetic fixture and compares each frame against the baselines in `apps/desktop/skills/golden/`. After an intentional visual change, update them with `bun run test:update-golden`. CI runs the same check on Linux, and a scheduled workflow runs the Windows desktop smoke suite plus `bun run test:bench -- --seconds 120 --check` for long-video timings.
+
 For a production build from source, run `bun run build` and then `bun run start`.
 
 To package for macOS from this repo, run `bun run package:mac`. It needs Xcode, FFmpeg, ffprobe, uv, CMake, and pkg-config.

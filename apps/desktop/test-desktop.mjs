@@ -6,7 +6,6 @@ if (win) process.env.PATH = mediaBin + delimiter + process.env.PATH
 const run = (exe, ...args) => execFileSync(exe, args, { stdio: "inherit" })
 if (!process.env.CHOP_APP) run("bun", "run", "--cwd", "apps/desktop", "build")
 run("bun", "run", "test:unit")
-run(process.execPath, "--test", "apps/desktop/community.test.mjs")
 for (const file of [
   "startup",
   "onboarding",
