@@ -9,6 +9,21 @@ const { randomUUID } = require("node:crypto")
 const { Projects, atomic, conversationPath } = require("./projects.cjs")
 const { hash } = require("./history.cjs")
 
+async function symlinkOrSkip(t, target, path) {
+  try {
+    await fs.symlink(target, path)
+    return true
+  } catch (error) {
+    if (process.platform === "win32" && error?.code === "EPERM") {
+      t.skip(
+        "Symlink creation requires Developer Mode or elevated privileges on Windows"
+      )
+      return false
+    }
+    throw error
+  }
+}
+
 test("reopening a restored assembly uses its timing and keeps it generated", async (t) => {
   const root = await fs.mkdtemp(join(tmpdir(), "chop-restore-"))
   t.after(() => fs.rm(root, { recursive: true, force: true }))
@@ -671,7 +686,7 @@ test("derived footage survives replacement, variation, and reopening", async (t)
   assert.equal(reopened.records.get(copy.id).video.duration, 3)
   await fs.unlink(file)
   await assert.rejects(freeze(dir, html), /Missing media/)
-  await fs.symlink(join(dir, target), file)
+  if (!(await symlinkOrSkip(t, join(dir, target), file))) return
   await assert.rejects(freeze(dir, html), /Missing media/)
   await assert.rejects(readVersion(dir, "../index.html"), /Unknown version/)
 })
@@ -1120,7 +1135,7 @@ test("thread suggestions retain linked references and stills, and update only on
     join(root, "Styles", manual.id, "Assets", manual.cover),
     join(edit, "contact-sheet.jpg")
   )
-  await fs.symlink(original, join(edit, "unsafe.jpg"))
+  if (!(await symlinkOrSkip(t, original, join(edit, "unsafe.jpg")))) return
   const [visual, other] = await ask([
     {
       name: "  Marker captions  +   word-by-word titles ",
@@ -1482,7 +1497,7 @@ test("folder imports preserve nested inputs across pools and videos without foll
   await fs.mkdir(join(path, "Logos"), { recursive: true })
   await fs.writeFile(join(path, "Logos", "mark.svg"), "<svg/>")
   await fs.writeFile(join(path, "empty"), "")
-  await fs.symlink(root, join(path, "Outside"))
+  if (!(await symlinkOrSkip(t, root, join(path, "Outside")))) return
   const id = randomUUID()
   const app = await new Projects(root).open()
   await app.addMedia("", [{ id, name: "Kit", mime: "" }], { [id]: { path } })
@@ -1713,7 +1728,7 @@ test("download cleanup ignores symlinks and refuses a substituted downloads fold
   const id = "a".repeat(64) + ".mov"
   const original = join(root, "original.mov")
   await fs.writeFile(original, "protected")
-  await fs.symlink(original, join(cache.folder, id))
+  if (!(await symlinkOrSkip(t, original, join(cache.folder, id)))) return
   await cache.remember({
     name: "Reference",
     url: "https://example.com/demo",
@@ -1729,7 +1744,7 @@ test("download cleanup ignores symlinks and refuses a substituted downloads fold
     )
   assert.equal((await clear())[0].present, false)
   await fs.rename(cache.folder, join(root, "saved"))
-  await fs.symlink(join(root, "saved"), cache.folder)
+  if (!(await symlinkOrSkip(t, join(root, "saved"), cache.folder))) return
   await assert.rejects(clear, /Invalid downloads folder/)
   assert.equal(await fs.readFile(original, "utf8"), "protected")
 })
