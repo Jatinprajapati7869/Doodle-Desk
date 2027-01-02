@@ -4,6 +4,8 @@ Thanks for showing up. Doodle Desk is an open-source desktop video editor for Wi
 
 Please read the [code of conduct](CODE_OF_CONDUCT.md). Security problems go [privately](SECURITY.md).
 
+If you enjoyed working on Doodle Desk, a star on the repo helps other people find it.
+
 ## Before you start
 
 - Small fix: open a PR against `main`.

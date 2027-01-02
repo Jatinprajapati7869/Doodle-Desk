@@ -1,8 +1,16 @@
 # Doodle Desk
 
-Doodle Desk is a free, open-source AI video editor and desktop app for Windows, and it also runs from source on macOS. Drop in your footage, then pick one of 50 editing skills or describe the cut you want. You can preview the change without touching the original, then finish it on the timeline.
+Doodle Desk is a free, open-source AI video editor for Windows, and it also runs from source on macOS. Drop in your footage, then pick one of 50 editing skills or describe the cut you want. You can preview the change without touching the original, then finish it on the timeline.
 
 It runs the Claude Code or Codex CLI you already have, locally, on your own plan.
+
+There's no downloadable build yet, so for now you run it from source. Packaged builds will go on the [Releases](https://github.com/Jatinprajapati7869/Doodle-Desk/releases) page.
+
+1. Clone the repo and run `bun install --frozen-lockfile`. You need Node.js 22.19 or newer and Bun 1.4.4.
+2. Start it with `bun run dev`.
+3. Drop in a video, then pick a skill or describe the cut you want.
+
+If it's useful, a star helps other people find it.
 
 [Report a bug](https://github.com/Jatinprajapati7869/Doodle-Desk/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [User guide](docs/guide.md) · [50 skills](docs/Doodle-Desk-verification.md) · [Good first issues](https://github.com/Jatinprajapati7869/Doodle-Desk/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
